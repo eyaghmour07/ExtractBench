@@ -1,5 +1,7 @@
 # ExtractBench
 
+[![tests](https://github.com/eyaghmour07/ExtractBench/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/eyaghmour07/ExtractBench/actions/workflows/ci.yml)
+
 Compare **Tesseract**, **EasyOCR**, and a **Gemini** vision-language model on the same hand-labeled documents. The referee is ground truth verified from the image — never a pipeline output, and never an unverified dataset JSON dump.
 
 Receipt fields: **merchant**, **date**, **total**. Primary set: [ICDAR 2019 SROIE](https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE) (CC-BY-4.0), frozen 50-id train slice in `data/manifest.json` (seed 42).
@@ -16,7 +18,7 @@ Gemini **3.5 Flash-Lite** (image → JSON) vs Tesseract/EasyOCR + the same regex
 | easyocr | 53.1% | 47.3% | 0.353 | 5.711 |
 | vlm-gemini | 96.7% | 96.7% | 0.027 | 9.866 |
 
-Gemini wins every accuracy axis. EasyOCR is the best **date** OCR engine (84% recall vs Tesseract 62%) but the worst **total** picker (24%). Tesseract is faster (0.5s vs 5.7s vs 9.9s). Gemini list price for this run is **$0.0226**; billed was $0 on the free tier. Full cost columns live in [results/leaderboard.md](results/leaderboard.md).
+The two OCR rows score the engine and the parser together, so a miss can come from either one. Gemini wins every accuracy axis. EasyOCR is the best **date** OCR engine (84% recall vs Tesseract 62%) but the worst **total** picker (24%). Tesseract is faster (0.5s vs 5.7s vs 9.9s). Gemini list price for this run is **$0.0226**; billed was $0 on the free tier. Full cost columns live in [results/leaderboard.md](results/leaderboard.md).
 
 Gemini **date** is 50/50 — the code flagged that 100% as a cue to inspect labels, not a trophy. Dates on these receipts are unambiguous printed fields, so a strong VLM can actually clear them. Merchant is 46/50: the four misses are brand name vs legal entity (IKEA vs IKANO HANDEL, myNEWS.com vs MYNEWS RETAIL SB, SUSHI MENTAI vs MIZU MENTAI, BHPetrol vs ESJAY FUEL). One total miss is 20.80 vs 20.90 (rounding).
 
@@ -135,3 +137,5 @@ OCR pipelines share `parse.py` (regex/heuristics), dispatched by document type. 
 ```bash
 uv run pytest
 ```
+
+GitHub Actions runs these on every push to `main` and every pull request. They cover parsing, scoring and label checks, not the OCR engines or Gemini, so they need no API key.
