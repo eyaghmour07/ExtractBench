@@ -1,0 +1,26 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+
+      # The tests cover parsing, scoring and labels. They never call an OCR
+      # engine or Gemini, so no Tesseract binary or API key is needed.
+      - name: Install from the lockfile
+        run: uv sync --frozen --group dev
+
+      - name: Test
+        run: uv run --frozen pytest
